@@ -10,6 +10,10 @@
 - `oe:update:migrate-theme-templates` command to replace `getViewThemeParam()` calls in templates with the typed theme setting service
 - `oe:update:remove-theme-configuration` command to remove theme configuration data from the `oxconfig` and `oxconfigdisplay` tables
 
+### Changed
+
+- Upgrade to PHPUnit version 13
+
 ### Removed
 
 - Functionality for upgrading the OXID eShop compilation from v6.x to next major version

@@ -32,19 +32,16 @@ final class TwigDateFilterTransformerTest extends TestCase
 
     public function testReplaceThrowsExceptionWhenFileNotWritable(): void
     {
-        $this->filesystemMock
-            ->method('exists')
-            ->with('template.twig')
-            ->willReturn(true);
-
         $this->fileReaderMock
+            ->expects($this->once())
             ->method('readFile')
             ->with('template.twig')
             ->willReturn('|date_format("%d/%m/%Y")');
 
         $this->filesystemMock
+            ->expects($this->once())
             ->method('dumpFile')
-            ->willThrowException($this->createMock(IOExceptionInterface::class));
+            ->willThrowException($this->createStub(IOExceptionInterface::class));
 
         $this->expectException(FileNotWritableException::class);
         $this->twigFilterTransformer->replace('template.twig');
@@ -93,12 +90,8 @@ final class TwigDateFilterTransformerTest extends TestCase
         string $templateContent,
         string $expectedContent
     ): void {
-        $this->filesystemMock
-            ->method('exists')
-            ->with('template.twig')
-            ->willReturn(true);
-
         $this->fileReaderMock
+            ->expects($this->once())
             ->method('readFile')
             ->with('template.twig')
             ->willReturn($templateContent);

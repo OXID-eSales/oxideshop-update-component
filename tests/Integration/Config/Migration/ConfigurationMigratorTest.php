@@ -51,7 +51,7 @@ final class ConfigurationMigratorTest extends TestCase
 
     private function initializeMocks(): void
     {
-        $this->contextMock = $this->createMock(BasicContextInterface::class);
+        $this->contextMock = $this->createStub(BasicContextInterface::class);
         $this->contextMock->method('getSourcePath')
             ->willReturn(vfsStream::url('root/source'));
         $this->contextMock->method('getShopRootPath')

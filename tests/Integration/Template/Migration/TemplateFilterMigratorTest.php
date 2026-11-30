@@ -53,7 +53,7 @@ final class TemplateFilterMigratorTest extends TestCase
 
         $this->migrator->migrate($this->temporaryOldTemplatePath);
 
-        $templateFiles = ['template.html.twig', 'template-subdirectory\template.html.twig'];
+        $templateFiles = ['template.html.twig', 'template-subdirectory/template.html.twig'];
 
         foreach ($templateFiles as $templateFile) {
             $expectedTemplatePath = Path::join($mockPath, 'newfilter', $templateFile);

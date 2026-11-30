@@ -77,6 +77,10 @@ final class ModuleUpdaterTest extends TestCase
             preparedSets: [],
             customSets: ['config' => true]
         );
+        $this->processRunner
+            ->expects($this->never())
+            ->method('run');
+
 
         $this->expectException(ModuleNotFoundException::class);
         $this->moduleUpdater->update($invalidModulePath, $configuration);

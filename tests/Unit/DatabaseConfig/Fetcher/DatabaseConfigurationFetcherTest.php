@@ -13,18 +13,18 @@ use OxidEsales\EshopCommunity\Internal\Framework\Config\Dao\ShopConfigurationSet
 use OxidEsales\EshopCommunity\Internal\Framework\Config\DataObject\ShopConfigurationSetting;
 use OxidEsales\EshopCommunity\Internal\Framework\Dao\EntryDoesNotExistDaoException;
 use OxidEsales\OxidEshopUpdateComponent\DatabaseConfig\Fetcher\DatabaseConfigurationFetcher;
-use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class DatabaseConfigurationFetcherTest extends TestCase
 {
     private int $shopId = 123;
-    private MockObject|ShopConfigurationSettingDaoInterface $databaseConfigurationSettingDaoMock;
+    private ShopConfigurationSettingDaoInterface&Stub $databaseConfigurationSettingDaoMock;
     private DatabaseConfigurationFetcher $databaseConfigurationFetcher;
 
     protected function setUp(): void
     {
-        $this->databaseConfigurationSettingDaoMock = $this->createMock(
+        $this->databaseConfigurationSettingDaoMock = $this->createStub(
             ShopConfigurationSettingDaoInterface::class
         );
 
@@ -36,10 +36,10 @@ final class DatabaseConfigurationFetcherTest extends TestCase
     public function testFetchDatabaseConfigurationValuesWhenSettingExists(): void
     {
         $databaseParameterNames = ['param1', 'param2'];
-        $settingMock1 = $this->createMock(ShopConfigurationSetting::class);
+        $settingMock1 = $this->createStub(ShopConfigurationSetting::class);
         $settingMock1->method('getValue')->willReturn('value1');
 
-        $settingMock2 = $this->createMock(ShopConfigurationSetting::class);
+        $settingMock2 = $this->createStub(ShopConfigurationSetting::class);
         $settingMock2->method('getValue')->willReturn('value2');
 
         $this->databaseConfigurationSettingDaoMock
