@@ -16,10 +16,10 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Scalar\LNumber;
+use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Name;
-use Rector\Contract\PhpParser\Node\StmtsAwareInterface;
+use Rector\PhpParser\Enum\NodeGroup;
 use Rector\Rector\AbstractRector;
 use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 use Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
@@ -59,12 +59,12 @@ CODE_SAMPLE
 
     public function getNodeTypes(): array
     {
-        return [StmtsAwareInterface::class];
+        return NodeGroup::STMTS_AWARE;
     }
 
     public function refactor(Node $node): ?Node
     {
-        if (!$node instanceof StmtsAwareInterface || $node->stmts === null) {
+        if (!NodeGroup::isStmtAwareNode($node) || $node->stmts === null) {
             return null;
         }
 
@@ -158,7 +158,7 @@ CODE_SAMPLE
                 $node->var instanceof Variable &&
                 is_string($node->var->name) &&
                 $node->var->name === $varName &&
-                $node->dim instanceof LNumber
+                $node->dim instanceof Int_
             ) {
                 $found = true;
             }
@@ -226,7 +226,7 @@ CODE_SAMPLE
                     $node->var instanceof Variable &&
                     is_string($node->var->name) &&
                     $node->var->name === $oldVarName &&
-                    $node->dim instanceof LNumber
+                    $node->dim instanceof Int_
                 ) {
                     $node->var = new Variable($newVarName);
                 }

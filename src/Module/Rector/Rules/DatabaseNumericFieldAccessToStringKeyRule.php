@@ -17,11 +17,11 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
-use PhpParser\Node\Scalar\LNumber;
+use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Name;
 use PHPStan\Type\ObjectType;
-use Rector\Contract\PhpParser\Node\StmtsAwareInterface;
+use Rector\PhpParser\Enum\NodeGroup;
 use Rector\Rector\AbstractRector;
 use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
 use Symplify\RuleDocGenerator\ValueObject\CodeSample\CodeSample;
@@ -61,7 +61,7 @@ CODE_SAMPLE
 
     public function getNodeTypes(): array
     {
-        return [StmtsAwareInterface::class];
+        return NodeGroup::STMTS_AWARE;
     }
 
     public function refactor(Node $node): ?Node
@@ -133,7 +133,7 @@ CODE_SAMPLE
             && $node->var->var instanceof Variable
             && is_string($node->var->var->name)
             && $node->var->var->name === $varName
-            && $node->dim instanceof LNumber;
+            && $node->dim instanceof Int_;
     }
 
     private function insertBeforeFirstFieldsUsage(
@@ -247,7 +247,7 @@ CODE_SAMPLE
 
     private function isNodeWithStatements($node): bool
     {
-        return $node instanceof StmtsAwareInterface && $node->stmts !== null;
+        return NodeGroup::isStmtAwareNode($node) && $node->stmts !== null;
     }
 
     private function shouldProcessAssignment($stmt): bool
@@ -348,7 +348,7 @@ CODE_SAMPLE
             function ($node) use ($resultVarName, $numericVarName, $fieldsPropertyName) {
                 if (
                     $node instanceof ArrayDimFetch &&
-                    $node->dim instanceof LNumber &&
+                    $node->dim instanceof Int_ &&
                     $node->var instanceof PropertyFetch &&
                     $node->var->var instanceof Variable &&
                     $node->var->name instanceof Node\Identifier &&

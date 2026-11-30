@@ -65,7 +65,6 @@ PHP;
             'privatization',
             'naming',
             'earlyReturn',
-            'strictBooleans',
         ];
         $setParams = array_map(
             fn(string $set): string => sprintf(

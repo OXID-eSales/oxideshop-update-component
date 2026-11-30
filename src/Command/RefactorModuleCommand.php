@@ -67,7 +67,7 @@ class RefactorModuleCommand extends Command
                 null,
                 InputOption::VALUE_IS_ARRAY | InputOption::VALUE_REQUIRED,
                 'Enable prepared sets (deadCode, codeQuality, codingStyle, naming, typeDeclarations, ' .
-                'earlyReturn, strictBooleans, privatization)'
+                'earlyReturn, privatization)'
             );
     }
 
