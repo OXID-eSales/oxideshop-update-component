@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OxidEsales\OxidEshopUpdateComponent\Tests\Unit\ThemeMetadata\Migration;
 
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Exception\ThemeFileNotFoundException;
-use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Installer\BootstrapThemeConfigurationInstallerInterface;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Migration\ThemeFileMigrator;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Reader\ThemeFileReader;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Transformer\ThemeDataTransformer;
@@ -79,21 +78,12 @@ class ThemeFileMigratorTest extends TestCase
         $this->createMigrator()->migrate(sys_get_temp_dir());
     }
 
-    public function testMigrateInstallsThemeConfigurationForTheThemeDirectory(): void
-    {
-        $installer = $this->createMock(BootstrapThemeConfigurationInstallerInterface::class);
-        $installer->expects($this->once())->method('install')->with($this->themeDirectory);
-
-        $this->createMigrator($installer)->migrate($this->themeDirectory);
-    }
-
-    private function createMigrator(?BootstrapThemeConfigurationInstallerInterface $installer = null): ThemeFileMigrator
+    private function createMigrator(): ThemeFileMigrator
     {
         return new ThemeFileMigrator(
             new ThemeFileReader(),
             new ThemeDataTransformer(),
             new YamlFileWriter(),
-            $installer ?? $this->createStub(BootstrapThemeConfigurationInstallerInterface::class)
         );
     }
 }
