@@ -47,7 +47,7 @@ class MigrateThemeConfigurationCommand extends Command
             $io->warning(
                 'Skipped settings for themes without a YAML configuration: '
                 . implode(', ', $themesWithoutConfiguration)
-                . '. Run oe:update:migrate-theme-metadata for these themes first, then re-run this command.'
+                . '. Install these themes with Composer first, then re-run this command.'
             );
         }
 

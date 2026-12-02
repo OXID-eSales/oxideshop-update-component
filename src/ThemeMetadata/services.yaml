@@ -11,8 +11,5 @@ services:
   OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Writer\YamlFileWriterInterface:
     class: OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Writer\YamlFileWriter
 
-  OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Installer\BootstrapThemeConfigurationInstallerInterface:
-    class: OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Installer\BootstrapThemeConfigurationInstaller
-
   OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Migration\ThemeFileMigratorInterface:
     class: OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Migration\ThemeFileMigrator

@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Migration;
 
-use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Installer\BootstrapThemeConfigurationInstallerInterface;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Reader\ThemeFileReaderInterface;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Transformer\ThemeDataTransformerInterface;
 use OxidEsales\OxidEshopUpdateComponent\ThemeMetadata\Writer\YamlFileWriterInterface;
@@ -24,7 +23,6 @@ readonly class ThemeFileMigrator implements ThemeFileMigratorInterface
         private ThemeFileReaderInterface $themeFileReader,
         private ThemeDataTransformerInterface $themeDataTransformer,
         private YamlFileWriterInterface $yamlFileWriter,
-        private BootstrapThemeConfigurationInstallerInterface $themeConfigurationInstaller,
     ) {
     }
 
@@ -41,7 +39,5 @@ readonly class ThemeFileMigrator implements ThemeFileMigratorInterface
             Path::join($themeDirectory, self::SETTINGS_FILE_NAME),
             $this->themeDataTransformer->toSettingsConfiguration($themeData)
         );
-
-        $this->themeConfigurationInstaller->install($themeDirectory);
     }
 }
