@@ -9,8 +9,10 @@ declare(strict_types=1);
 
 namespace OxidEsales\OxidEshopUpdateComponent\SslUrl\Migration;
 
-use Doctrine\DBAL\ArrayParameterType;
-use OxidEsales\EshopCommunity\Internal\Framework\Database\QueryBuilderFactoryInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Config\Dao\ShopConfigurationSettingDaoInterface;
+use OxidEsales\EshopCommunity\Internal\Framework\Config\DataObject\ShopConfigurationSetting;
+use OxidEsales\EshopCommunity\Internal\Framework\Config\DataObject\ShopSettingType;
+use OxidEsales\EshopCommunity\Internal\Framework\Dao\EntryDoesNotExistDaoException;
 use OxidEsales\EshopCommunity\Internal\Transition\Utility\ContextInterface;
 
 readonly class SslUrlConfigurationMigrator implements SslUrlConfigurationMigratorInterface
@@ -22,7 +24,7 @@ readonly class SslUrlConfigurationMigrator implements SslUrlConfigurationMigrato
 
     public function __construct(
         private ContextInterface $context,
-        private QueryBuilderFactoryInterface $queryBuilderFactory,
+        private ShopConfigurationSettingDaoInterface $shopConfigurationSettingDao,
     ) {}
 
     public function migrate(): void
@@ -30,28 +32,23 @@ readonly class SslUrlConfigurationMigrator implements SslUrlConfigurationMigrato
         foreach ($this->context->getAllShopIds() as $shopId) {
             $this->migrateMallUrl($shopId);
             $this->migrateLanguageUrls($shopId);
+            $this->removeSslVariables($shopId);
         }
-
-        $this->removeSslVariables();
     }
 
     private function migrateMallUrl(int $shopId): void
     {
-        $sslShopUrl = (string) $this->fetchValue($shopId, self::MALL_SSL_URL);
-        if ($sslShopUrl === '') {
+        $sslShopUrl = $this->getSettingValue($shopId, self::MALL_SSL_URL);
+        if (!is_string($sslShopUrl) || $sslShopUrl === '') {
             return;
         }
 
-        $this->saveValue($shopId, self::MALL_URL, 'str', $sslShopUrl);
+        $this->saveSetting($shopId, self::MALL_URL, ShopSettingType::STRING, $sslShopUrl);
     }
 
     private function migrateLanguageUrls(int $shopId): void
     {
-        $languageSslUrls = unserialize(
-            (string) $this->fetchValue($shopId, self::LANGUAGE_SSL_URLS),
-            ['allowed_classes' => false]
-        );
-
+        $languageSslUrls = $this->getSettingValue($shopId, self::LANGUAGE_SSL_URLS);
         if (!is_array($languageSslUrls)) {
             return;
         }
@@ -65,92 +62,44 @@ readonly class SslUrlConfigurationMigrator implements SslUrlConfigurationMigrato
             return;
         }
 
-        $languageUrls = unserialize(
-            (string) $this->fetchValue($shopId, self::LANGUAGE_URLS),
-            ['allowed_classes' => false]
+        $languageUrls = $this->getSettingValue($shopId, self::LANGUAGE_URLS);
+
+        $this->saveSetting(
+            $shopId,
+            self::LANGUAGE_URLS,
+            ShopSettingType::ARRAY,
+            array_replace(is_array($languageUrls) ? $languageUrls : [], $languageSslUrls)
         );
-
-        if (!is_array($languageUrls)) {
-            $languageUrls = [];
-        }
-
-        foreach ($languageSslUrls as $languageId => $languageSslUrl) {
-            $languageUrls[$languageId] = $languageSslUrl;
-        }
-
-        $this->saveValue($shopId, self::LANGUAGE_URLS, 'arr', serialize($languageUrls));
     }
 
-    private function saveValue(int $shopId, string $name, string $type, string $value): void
+    private function saveSetting(int $shopId, string $name, string $type, mixed $value): void
     {
-        if ($this->fetchValue($shopId, $name) !== false) {
-            $this->queryBuilderFactory->create()
-                ->update('oxconfig')
-                ->set('oxvarvalue', ':value')
-                ->where('oxshopid = :shopId')
-                ->andWhere('oxmodule = :module')
-                ->andWhere('oxvarname = :name')
-                ->setParameters([
-                    'value' => $value,
-                    'shopId' => $shopId,
-                    'module' => '',
-                    'name' => $name,
-                ])
-                ->executeStatement();
+        $this->shopConfigurationSettingDao->save(
+            new ShopConfigurationSetting()
+                ->setShopId($shopId)
+                ->setName($name)
+                ->setType($type)
+                ->setValue($value)
+        );
+    }
 
-            return;
+    private function getSettingValue(int $shopId, string $name): mixed
+    {
+        try {
+            return $this->shopConfigurationSettingDao->get($name, $shopId)->getValue();
+        } catch (EntryDoesNotExistDaoException) {
+            return null;
         }
-
-        $this->queryBuilderFactory->create()
-            ->insert('oxconfig')
-            ->values([
-                'oxid' => ':id',
-                'oxshopid' => ':shopId',
-                'oxmodule' => ':module',
-                'oxvarname' => ':name',
-                'oxvartype' => ':type',
-                'oxvarvalue' => ':value',
-            ])
-            ->setParameters([
-                'id' => bin2hex(random_bytes(16)),
-                'shopId' => $shopId,
-                'module' => '',
-                'name' => $name,
-                'type' => $type,
-                'value' => $value,
-            ])
-            ->executeStatement();
     }
 
-    private function fetchValue(int $shopId, string $name): string|false
+    private function removeSslVariables(int $shopId): void
     {
-        return $this->queryBuilderFactory->create()
-            ->select('oxvarvalue')
-            ->from('oxconfig')
-            ->where('oxshopid = :shopId')
-            ->andWhere('oxmodule = :module')
-            ->andWhere('oxvarname = :name')
-            ->setParameters([
-                'shopId' => $shopId,
-                'module' => '',
-                'name' => $name,
-            ])
-            ->executeQuery()
-            ->fetchOne();
-    }
-
-    private function removeSslVariables(): void
-    {
-        $this->queryBuilderFactory->create()
-            ->delete('oxconfig')
-            ->where('oxmodule = :module')
-            ->andWhere('oxvarname IN (:names)')
-            ->setParameter('module', '')
-            ->setParameter(
-                'names',
-                [self::MALL_SSL_URL, self::LANGUAGE_SSL_URLS],
-                ArrayParameterType::STRING
-            )
-            ->executeStatement();
+        foreach ([self::MALL_SSL_URL, self::LANGUAGE_SSL_URLS] as $name) {
+            $this->shopConfigurationSettingDao->delete(
+                new ShopConfigurationSetting()
+                    ->setShopId($shopId)
+                    ->setName($name)
+            );
+        }
     }
 }
